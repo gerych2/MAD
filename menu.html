@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Меню MAD Гродно — бургеры, тако, сэндвичи, кофе</title>
+  <meta name="description" content="Меню MAD с ценами и составом: смэш-бургеры, слайдеры, тако, кесадильи, сэндвичи на своём хлебе, кофе. Заказ самовывоза.">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="menu" class="paper">
+  <header class="top">
+    <a class="top__logo" href="./" aria-label="MAD, на главную"><img src="img/logo-light.png" alt="MAD" width="118" height="46"></a>
+    <nav class="top__nav" aria-label="Разделы">
+      <a href="menu" aria-current="page">Меню</a>
+      <a href="./#breakfast">Завтраки</a>
+      <a href="./#where">Где мы</a>
+    </nav>
+    <button class="cartbtn" type="button" data-open-cart>Чек <span data-count>0</span></button>
+  </header>
+
+  <main>
+    <div class="mhead">
+      <h1>Менюха</h1>
+      <p class="mono"><span class="status" data-status>Замковая, 10</span><br>Цены в BYN. Собери чек, забери горячим, плати на месте.</p>
+    </div>
+    <nav class="tabs" data-tabs aria-label="Категории"></nav>
+    <div class="mbody" data-menu><p class="mono">Загружаем меню…</p></div>
+    <p class="mnote mono">КБЖУ на 100 г. Аллергия — напиши в комментарии к заказу.</p>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__row mono">
+      <a href="./">← На главную</a>
+      <a href="tel:+375298181200">+375 29 818-12-00</a>
+      <a href="privacy">Персональные данные</a>
+    </div>
+  </footer>
+
+  <script src="js/hours.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

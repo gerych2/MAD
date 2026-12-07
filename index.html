@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MAD Гродно — бар, тако и хип-хоп на Замковой, 10</title>
+  <meta name="description" content="Смэш-бургеры, тако, кесадильи и сэндвичи на своём хлебе в центре Гродно. Закажи самовывоз, Замковая, 10.">
+  <meta name="theme-color" content="#0e0d0c">
+  <meta property="og:title" content="MAD — бар, тако и хип-хоп">
+  <meta property="og:description" content="Замковая, 10, Гродно. Закажи заранее и забери горячим.">
+  <meta property="og:image" content="img/sliders.webp">
+  <link rel="icon" href="img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home">
+  <a class="skip" href="#hits">К блюдам</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="spray"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  </svg>
+
+  <header class="top">
+    <a class="top__logo" href="./" aria-label="MAD, на главную"><img src="img/logo-light.png" alt="MAD" width="118" height="46"></a>
+    <nav class="top__nav" aria-label="Разделы">
+      <a href="menu">Меню</a>
+      <a href="#breakfast">Завтраки</a>
+      <a href="#where">Где мы</a>
+    </nav>
+    <button class="cartbtn" type="button" data-open-cart>Чек <span data-count>0</span></button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="status mono" data-status>Замковая, 10</p>
+        <h1 class="slogan" aria-label="Blessed are those who go to MAD to eat">
+          <span>Blessed</span>
+          <span>are those</span>
+          <span>who go</span>
+          <span>to <b class="circled">MAD<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M90 15 C72 2 22 3 8 19 C-3 33 14 55 50 56 C83 57 99 43 95 27 C92 14 73 7 50 8"/></svg></b></span>
+          <span>to eat.</span>
+        </h1>
+        <p class="hero__sub">Бар, тако и хип-хоп в центре Гродно. Замковая, 10 — вход с бэка.</p>
+        <div class="hero__actions">
+          <a class="btn btn--orange" href="menu">Заказать самовывоз</a>
+          <a class="btn btn--ghost" href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Маршрут</a>
+        </div>
+      </div>
+
+      <figure class="flip" data-flip title="Наведи — полистаем">
+        <img class="is-on" src="img/sliders.webp" alt="Три слайдера в бумаге MAD">
+        <img src="img/sandwich.webp" alt="Сэндвич с курицей в разрезе" loading="lazy">
+        <img src="img/tacos.webp" alt="Бургер в ведёрке и тако" loading="lazy">
+        <img src="img/bbq.webp" alt="Щёки в соусе BBQ" loading="lazy">
+        <img src="img/crispy.webp" alt="Хрустящая курица" loading="lazy">
+        <img src="img/tartare.webp" alt="Тартар с тостами" loading="lazy">
+        <figcaption class="flip__stamp" data-flip-cap>01 / 06</figcaption>
+      </figure>
+
+      <img class="drag sticker--img" src="img/sticker.webp" alt="" draggable="false">
+      <span class="drag sticker--dj" aria-hidden="true">DJ<br>21:00</span>
+    </section>
+
+    <div class="tape" aria-hidden="true">
+      <div class="tape__run">
+        <span>смэш-бургеры</span><span>тако</span><span>хлеб на закваске</span><span>кимчи своё</span><span>dj с 21:00</span><span>йоу, хоуми</span>
+        <span>смэш-бургеры</span><span>тако</span><span>хлеб на закваске</span><span>кимчи своё</span><span>dj с 21:00</span><span>йоу, хоуми</span>
+      </div>
+    </div>
+
+    <section class="wall" id="hits" aria-labelledby="hits-title">
+      <div class="wall__head">
+        <h2 id="hits-title" class="big reveal">Что брать</h2>
+        <a class="arrow" href="menu">Вся менюха →</a>
+      </div>
+      <div class="wall__grid" data-hits></div>
+    </section>
+
+    <section class="bf" id="breakfast" aria-labelledby="bf-title">
+      <div class="bf__count reveal">
+        <span class="bf__num" data-days>8</span>
+        <span class="bf__label mono" data-days-label>дней до завтраков</span>
+      </div>
+      <div class="bf__text reveal">
+        <h2 id="bf-title" class="big">Просыпаемся раньше</h2>
+        <p>Хотим панкейки с кофе по утрам. С 15 декабря по будням — завтраки. Готовит шеф, за баром — старший бармен.</p>
+        <dl>
+          <div><dt>09:00–13:00</dt><dd>завтраки</dd></div>
+          <div><dt>13:00–15:00</dt><dd>сиеста: команда обедает. Никого не выгоняем — досиживай спокойно</dd></div>
+          <div><dt>с 15:00</dt><dd>обычное меню до ночи</dd></div>
+        </dl>
+      </div>
+      <img class="bf__plate" src="img/french-toast.webp" alt="Тост с кремом и вишней" loading="lazy">
+    </section>
+
+    <section class="bread" aria-labelledby="bread-title">
+      <div class="bread__head reveal">
+        <span class="bread__num">20+</span>
+        <div>
+          <h2 id="bread-title">часов на&nbsp;один хлеб</h2>
+          <p>Хлеб на закваске печём сами — с лёгкой кислинкой, пористый и мягкий. Получилось с десятой попытки, а одна попытка — это день. Кимчи и мясной соус тоже свои.</p>
+        </div>
+      </div>
+      <div class="film" tabindex="0" aria-label="Фото с кухни, листается вбок">
+        <div class="film__strip">
+          <figure><img src="img/bread.webp" alt="Буханка хлеба на закваске" loading="lazy"><figcaption>01 · тот самый хлеб</figcaption></figure>
+          <figure><img src="img/chef.webp" alt="Шеф у плиты" loading="lazy"><figcaption>02 · шеф</figcaption></figure>
+          <figure class="wide"><img src="img/kitchen.webp" alt="Команда на кухне" loading="lazy"><figcaption>03 · вечерний сервис</figcaption></figure>
+          <figure><img src="img/cooks.webp" alt="Повара на раздаче" loading="lazy"><figcaption>04 · раздача</figcaption></figure>
+          <figure><img src="img/service.webp" alt="Официантка несёт блюда" loading="lazy"><figcaption>05 · несём</figcaption></figure>
+          <figure><img src="img/bbq.webp" alt="Щёки BBQ" loading="lazy"><figcaption>06 · щёки bbq</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="dj" aria-labelledby="dj-title">
+      <div class="reveal">
+        <h2 id="dj-title">С 21:00<br><span>DJ</span></h2>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p>Нужный вайб и сочные такосы гарантируем. Заходи вечерком.</p>
+      </div>
+      <img class="dj__img" src="img/graffiti.webp" alt="Человек в респираторе у граффити MAD" loading="lazy">
+    </section>
+
+    <section class="where" id="where" aria-labelledby="where-title">
+      <div class="reveal">
+        <h2 id="where-title" class="big">Залетай</h2>
+        <p class="where__addr">Гродно, Замковая, 10<br>вход с бэка</p>
+        <div class="hero__actions">
+          <a class="btn btn--orange" href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Открыть карту</a>
+          <a class="btn btn--ghost" href="tel:+375298181200">+375 29 818-12-00</a>
+        </div>
+      </div>
+      <table class="hours reveal">
+        <caption class="mono">Часы работы</caption>
+        <tbody data-hours></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__row mono">
+      <span>MAD · Гродно</span>
+      <a href="https://www.instagram.com/mad.grodno/" target="_blank" rel="noopener">Instagram</a>
+      <a href="privacy">Персональные данные</a>
+    </div>
+    <span class="foot__big" aria-hidden="true">йух, как вкусно</span>
+  </footer>
+
+  <script src="js/hours.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

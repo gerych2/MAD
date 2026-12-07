@@ -1,4 +1,4 @@
-data/
+/data/
 .env
 assets-src/*.jpg
 node_modules/

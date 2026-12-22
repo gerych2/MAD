@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e0d0c">
+  <title>MAD</title>
+  <link rel="apple-touch-icon" href="../img/icon.png">
+  <meta name="apple-mobile-web-app-title" content="MAD заказы">
+  <link rel="icon" href="../img/icon.png">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="../demo.css">
+</head>
+<body>
+  <form class="login" id="login" hidden>
+    <h1>Вход</h1>
+    <label>Логин<input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginError" role="alert"></p>
+    <button class="btn btn--main">Войти</button>
+  </form>
+
+  <form class="login" id="codeForm" hidden>
+    <h1>Код из Telegram</h1>
+    <p class="muted">Бот прислал 6 цифр в рабочую группу. Код действует 5 минут.</p>
+    <label>Код<input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+    <p class="err" id="codeError" role="alert"></p>
+    <button class="btn btn--main">Подтвердить</button>
+    <button class="btn" type="button" id="codeBack">Назад</button>
+  </form>
+
+  <div id="app" hidden>
+    <header class="bar">
+      <b>MAD</b>
+      <span class="pill" id="pill"></span>
+      <button class="btn btn--small" type="button" data-act="logout">Выйти</button>
+    </header>
+    <nav class="nav" id="nav">
+      <a href="#orders">Заказы</a>
+      <a href="#stop">Стоп</a>
+      <a href="#menu" data-owner>Меню</a>
+      <a href="#schedule" data-owner>График</a>
+      <a href="#stats" data-owner>Цифры</a>
+      <a href="#settings">Настройки</a>
+    </nav>
+    <div class="alert" id="alert" role="alert" hidden></div>
+    <main id="view"></main>
+  </div>
+
+  <dialog id="dialog"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="../demo.js" data-admin="1"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

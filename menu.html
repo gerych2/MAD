@@ -11,13 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="demo.css">
+  <meta name="robots" content="noindex">
 </head>
 <body data-page="menu" class="paper">
   <header class="top">
     <a class="top__logo" href="./" aria-label="MAD, на главную"><img src="img/logo-light.png" alt="MAD" width="118" height="46"></a>
     <nav class="top__nav" aria-label="Разделы">
       <a href="menu" aria-current="page">Меню</a>
-      <a href="./#breakfast">Завтраки</a>
       <a href="./#where">Где мы</a>
     </nav>
     <button class="cartbtn" type="button" data-open-cart>Чек <span data-count>0</span></button>
@@ -36,12 +37,12 @@
   <footer class="foot">
     <div class="foot__row mono">
       <a href="./">← На главную</a>
-      <a href="tel:+375298181200">+375 29 818-12-00</a>
+      <a data-phone href="tel:+375298181200">+375 29 818-12-00</a>
       <a href="privacy">Персональные данные</a>
     </div>
   </footer>
 
-  <script src="js/hours.js"></script>
+  <script src="demo.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

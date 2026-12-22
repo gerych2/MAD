@@ -1,0 +1,5 @@
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 16px;background:#ffe08a;color:#141311;font:14px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.demo-bar span{flex:1 1 220px}
+.demo-bar a,.demo-bar button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:8px 0;text-decoration:underline;cursor:pointer}
+.demo-tg{width:100%;text-align:left;border:1.5px dashed #141311;padding:12px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.demo-tg pre{white-space:pre-wrap;font:inherit;background:#e7f3ff;border-radius:10px;padding:10px 12px;margin:8px 0}

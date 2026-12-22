@@ -407,22 +407,7 @@
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
   }
 
-  // плёнку можно тянуть мышью
-  function film() {
-    const f = $('.film');
-    if (!f) return;
-    let x = null, left = 0;
-    f.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'mouse') return;
-      x = e.clientX; left = f.scrollLeft; f.classList.add('dragging'); f.setPointerCapture(e.pointerId);
-    });
-    f.addEventListener('pointermove', e => { if (x !== null) f.scrollLeft = left - (e.clientX - x); });
-    const stop = () => { x = null; f.classList.remove('dragging'); };
-    f.addEventListener('pointerup', stop);
-    f.addEventListener('pointercancel', stop);
-  }
-
-  reveal(); flip(); stickers(); tape(); film();
+  reveal(); flip(); stickers(); tape();
   refresh();
   setInterval(() => { if (!document.hidden) refresh(); }, 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });

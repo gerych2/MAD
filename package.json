@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning index.js",
     "test": "node --disable-warning=ExperimentalWarning --test",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "build-demo": "node --disable-warning=ExperimentalWarning scripts/build-demo.js",
     "new-link": "node --disable-warning=ExperimentalWarning scripts/new-link.js",
     "reset-password": "node --disable-warning=ExperimentalWarning scripts/reset-password.js"
   },

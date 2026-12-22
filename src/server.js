@@ -3,6 +3,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 
 const { openDb } = require('./db.js');
 const { createAuth, ensureAdmin } = require('./auth.js');
@@ -217,10 +218,19 @@ function createApp({
       // любой несуществующий адрес ведёт на главную — /admin ничем не отличается от остальных
       if (err && page) { res.writeHead(302, { Location: '/' }); return res.end(); }
       if (err) return json(res, 404, { error: 'Не найдено' });
-      res.writeHead(200, {
-        'Content-Type': TYPES[path.extname(full)] || 'application/octet-stream',
-        'Cache-Control': upload ? 'public, max-age=31536000, immutable' : 'no-cache'
-      });
+      // телефон не качает заново то, что уже есть, а текст уходит сжатым
+      const ext = path.extname(full), image = /^\.(webp|png|jpg)$/.test(ext);
+      const etag = '"' + crypto.createHash('sha1').update(data).digest('base64url') + '"';
+      res.setHeader('ETag', etag);
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Cache-Control', upload ? 'public, max-age=31536000, immutable' : image ? 'public, max-age=86400' : 'no-cache');
+      if (String(req.headers['if-none-match'] || '').replace(/W\//g, '').split(/,\s*/).includes(etag)) { res.writeHead(304); return res.end(); }
+      res.setHeader('Content-Type', TYPES[ext] || 'application/octet-stream');
+      if (!image && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+        data = zlib.gzipSync(data);
+        res.setHeader('Content-Encoding', 'gzip');
+      }
+      res.writeHead(200, { 'Content-Length': data.length });
       res.end(req.method === 'HEAD' ? undefined : data);
     });
   }

@@ -410,8 +410,8 @@
         <p>Токен бота: <b>${tg.token ? 'подключён' : 'не вписан'}</b><br>Группа: <b>${tg.chat ? 'выбрана' : 'не выбрана'}</b></p>
         ${tg.fixedChat ? '<p class="muted">Группа задана в файле .env на сервере.</p>' : `
         <p class="muted">Добавь бота в рабочую группу, напиши в ней /start@имя_бота и нажми «Найти группу».</p>
-        <button class="btn" data-act="chats">Найти группу</button><div id="chats" class="stack"></div>`}
-        <button class="btn" data-act="test">Отправить проверочное сообщение</button>
+        <button class="btn${tg.chat ? '' : ' btn--main'}" data-act="chats">${tg.chat ? 'Сменить группу' : 'Найти группу'}</button><div id="chats" class="stack"></div>`}
+        ${tg.chat ? '<button class="btn" data-act="test">Отправить проверочное сообщение</button>' : ''}
       </div>
 
       <h2>Сайт</h2>
@@ -545,11 +545,11 @@
     chats: async () => {
       try {
         const list = await api('GET', 'chats');
-        $('#chats').innerHTML = list.map(c => `<button class="btn btn--main" data-act="chat" data-id="${esc(c.id)}">Выбрать «${esc(c.title)}»</button>`).join('')
-          || '<p class="muted">Группа не найдена. Напиши в группе /start@имя_бота и нажми ещё раз.</p>';
+        $('#chats').innerHTML = (list.length ? '<p><b>Нашёл. Нажми на свою группу — туда пойдут заказы и коды входа:</b></p>' : '') + list.map(c => `<button class="btn btn--main" data-act="chat" data-id="${esc(c.id)}">✓ Подключить «${esc(c.title)}»</button>`).join('')
+          + (list.length ? '' : '<p class="muted">Группа не найдена. Напиши в группе /start@имя_бота и нажми ещё раз.</p>');
       } catch (e) { toast(e.message, true); }
     },
-    chat: b => act(() => api('POST', 'chat', { id: b.dataset.id }), 'Группа выбрана'),
+    chat: b => act(async () => { await api('POST', 'chat', { id: b.dataset.id }); await api('POST', 'test'); }, 'Группа подключена, проверь сообщение в Telegram'),
     test: () => act(() => api('POST', 'test'), 'Сообщение отправлено')
   };
 

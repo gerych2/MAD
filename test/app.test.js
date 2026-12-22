@@ -309,3 +309,15 @@ test('сотрудник: заказы и стоп можно, остально�
   Object.assign(s.session, anna);
   assert.strictEqual((await s.req('GET', '/api/admin/state')).status, 401);
 });
+
+test('файлы сжимаются и не скачиваются повторно', async t => {
+  const s = await start(t);
+  const css = await s.req('GET', '/css/style.css');
+  assert.strictEqual(css.headers.get('content-encoding'), 'gzip');
+  assert.match(css.data, /--orange/);
+  const etag = css.headers.get('etag');
+  assert.strictEqual((await s.req('GET', '/css/style.css', undefined, { 'If-None-Match': 'W/' + etag })).status, 304);
+  assert.strictEqual((await s.req('GET', '/css/style.css', undefined, { 'If-None-Match': '"старый"'.length + '' })).status, 200);
+  const img = await s.req('GET', '/img/sliders.webp');
+  assert.deepStrictEqual([img.headers.get('content-encoding'), img.headers.get('cache-control')], [null, 'public, max-age=86400']);
+});

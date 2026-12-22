@@ -119,6 +119,18 @@
     $$('#nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + tab()));
   }
 
+  // перерисовка не сбивает ни место на странице, ни поиск, ни раскрытые настройки
+  let query = '', shown = '';
+  const opened = new Set();
+  function search() {
+    const box = $('[data-search]');
+    if (!box) return;
+    box.value = query;
+    const q = query.trim().toLowerCase();
+    $$('[data-name]').forEach(el => { el.hidden = !el.dataset.name.includes(q); });
+    $$('[data-group]').forEach(g => { g.hidden = !!q && !$$('[data-name]', g).some(el => !el.hidden); });
+  }
+
   async function show() {
     const my = ++seq, name = tab();
     try {
@@ -126,41 +138,43 @@
       const html = await PAGES[name]();
       if (my !== seq) return;
       header();
+      if (html === shown && name === 'orders') return;
+      const y = scrollY;
+      shown = html;
       view.innerHTML = html;
+      search();
+      scrollTo(0, y);
     } catch (e) { if (csrf) toast(e.message, true); }
   }
-  addEventListener('hashchange', () => { if (!csrf) return; draft = null; show().then(() => scrollTo(0, 0)); });
+  addEventListener('hashchange', () => { if (!csrf) return; draft = null; query = ''; show().then(() => scrollTo(0, 0)); });
 
   // ---------- заказы ----------
   async function ordersPage() {
     const list = await api('GET', 'orders' + (day ? '?day=' + day : ''));
     const current = day || state.today;
     const card = o => `<article class="card order is-${o.status}">
-      <div class="row">
+      <div class="line">
         <span class="order__time">${esc(o.pickup.slice(11))}</span>
-        <span class="muted">${dayLabel(o.pickup)} · ${o.code}</span>
-        <span class="tag right ${o.status === 'done' ? 'green' : o.status === 'new' ? '' : 'red'}">${STATUS[o.status]}</span>
+        <span class="muted grow">${o.pickup.slice(0, 10) === state.today ? '' : dayLabel(o.pickup) + ' · '}${o.code}</span>
+        ${o.status === 'new' ? `<span class="order__sum">${money(o.total)} BYN</span>` : `<span class="tag ${o.status === 'done' ? 'green' : 'red'}">${STATUS[o.status]}</span>`}
       </div>
-      <p class="row"><b class="grow">${esc(o.name)}</b>${o.phone ? `<a class="btn btn--small" href="tel:+${esc(o.phone)}">☎ ${phone(o.phone)}</a>` : ''} ${o.banned ? '<span class="tag red">в чёрном списке</span>' : ''}</p>
-      <ul>${o.lines.map(l => `<li>${l.qty} × ${esc(l.title)}</li>`).join('')}</ul>
+      <ul>${o.lines.map(l => `<li><b>${l.qty}×</b><span>${esc(l.title)}</span></li>`).join('')}</ul>
       ${o.comment ? `<p class="note">${esc(o.comment)}</p>` : ''}
       ${o.notified ? '' : `<p class="note">Уведомление в Telegram не отправлено${o.notifyError ? ': ' + esc(o.notifyError) : ''}</p>`}
-      <div class="row acts">
-        <b class="grow">${money(o.total)} BYN</b>
-        ${o.status === 'new'
-          ? `<button class="btn btn--main" data-act="status" data-id="${o.id}" data-to="done">Выдан</button>
-             <button class="btn" data-act="status" data-id="${o.id}" data-to="cancelled">Отменён</button>
-             <button class="btn btn--red" data-act="status" data-id="${o.id}" data-to="noshow">Не забрал</button>`
-          : `<button class="btn btn--small" data-act="status" data-id="${o.id}" data-to="new">Вернуть</button>`}
-      </div>
+      <div class="line"><div class="grow"><b>${esc(o.name)}</b>${o.banned ? ' <span class="tag red">в чёрном списке</span>' : ''}<br><span class="muted">${phone(o.phone)}</span></div>
+        ${o.phone ? `<a class="btn btn--small" href="tel:+${esc(o.phone)}">Позвонить</a>` : ''}
+        ${o.status === 'new' ? '' : `<button class="btn btn--small" data-act="status" data-id="${o.id}" data-to="new">Вернуть</button>`}</div>
+      ${o.status === 'new' ? `<button class="btn btn--main btn--big" data-act="status" data-id="${o.id}" data-to="done">Выдан</button>
+      <div class="seg"><button class="btn" data-act="status" data-id="${o.id}" data-to="cancelled">Отменить</button>
+        <button class="btn btn--red" data-act="status" data-id="${o.id}" data-to="noshow">Не забрал</button></div>` : ''}
     </article>`;
     const active = list.filter(o => o.status === 'new'), past = list.filter(o => o.status !== 'new');
-    return `<div class="row card">
-        <label class="grow">День<input type="date" data-change="day" value="${current}"></label>
-        <button class="btn" data-act="today">Сегодня</button>
+    return `<div class="line">
+        <input class="grow" type="date" data-change="day" value="${current}" aria-label="День">
+        ${day ? '<button class="btn" data-act="today">Сегодня</button>' : ''}
       </div>
       ${active.length ? active.map(card).join('') : '<p class="muted card">Новых заказов нет. Список обновляется сам.</p>'}
-      ${past.length ? '<h2>Закрытые</h2>' + past.map(card).join('') : ''}`;
+      ${past.length ? `<div class="head"><h2>Закрытые</h2><span class="muted">${past.length}</span></div>` + past.map(card).join('') : ''}`;
   }
 
   // ---------- стоп ----------
@@ -173,20 +187,20 @@
         ${s.accepting
           ? '<button class="btn btn--big btn--red" data-act="accepting" data-on="0">Остановить приём заказов</button>'
           : '<p><b>Приём заказов остановлен.</b> Гости не могут оформить заказ.</p><button class="btn btn--big btn--main" data-act="accepting" data-on="1">Включить приём заказов</button>'}
-        <label>Что написать гостям, когда приём выключен<input id="stopMessage" maxlength="120" value="${esc(s.stopMessage)}" placeholder="Сейчас не принимаем заказы"></label>
+        <label>Что увидят гости при остановке<input id="stopMessage" maxlength="120" value="${esc(s.stopMessage)}" placeholder="Сейчас не принимаем заказы"></label>
       </div>
       <div class="card stack">
-        <p><b>Кухня загружена</b><br><span class="muted">Гостям предлагается время позже. Само выключится через 2 часа.</span></p>
-        <div class="row">${[0, 15, 30, 45, 60].map(m => `<button class="btn" data-act="busy" data-min="${m}" aria-pressed="${state.busyNow === m}">${m ? '+' + m + ' мин' : 'Обычно'}</button>`).join('')}</div>
+        <div><h3>Кухня загружена</h3><p class="muted">Гостям предложим время позже, в минутах. Через 2 часа выключится само.</p></div>
+        <div class="seg">${[0, 15, 30, 45, 60].map(m => `<button class="btn" data-act="busy" data-min="${m}" aria-pressed="${state.busyNow === m}">${m ? '+' + m : 'Нет'}</button>`).join('')}</div>
       </div>
-      <h2>Стоп на блюдо</h2>
-      <input type="search" data-search class="search" placeholder="Найти блюдо" enterkeyhint="search">
-      ${menuData.map(c => `<div data-group><h2>${esc(c.title)}</h2>${c.items.map(i => `<div class="card item row${i.stopped ? ' is-off' : ''}" data-name="${esc(i.name.toLowerCase())}">
-        <div class="grow"><b>${esc(i.name)}</b><br><span class="muted">${stopText(i)}</span></div>
+      <div class="head"><h2>Стоп на блюдо</h2></div>
+      <input type="search" data-search class="search" placeholder="Найти блюдо" aria-label="Найти блюдо" enterkeyhint="search">
+      ${menuData.map(c => `<div data-group><div class="head"><h3>${esc(c.title)}</h3></div>${c.items.map(i => `<div class="card item line${i.stopped ? ' is-off' : ''}" data-name="${esc(i.name.toLowerCase())}">
+        <div class="grow"><b>${esc(i.name)}</b>${i.stopped ? `<span class="muted">${stopText(i)}</span>` : ''}</div>
         ${i.stopped
-          ? `<button class="btn btn--main" data-act="stop" data-id="${i.id}" data-mode="none">Вернуть в продажу</button>`
-          : `<button class="btn" data-act="stop" data-id="${i.id}" data-mode="tomorrow">До завтра</button>
-             <button class="btn btn--red" data-act="stop" data-id="${i.id}" data-mode="forever">Стоп</button>`}
+          ? `<button class="btn btn--small btn--main" data-act="stop" data-id="${i.id}" data-mode="none">Вернуть</button>`
+          : `<button class="btn btn--small" data-act="stop" data-id="${i.id}" data-mode="tomorrow">До завтра</button>
+             <button class="btn btn--small btn--red" data-act="stop" data-id="${i.id}" data-mode="forever">Стоп</button>`}
       </div>`).join('')}</div>`).join('')}`;
   }
 
@@ -194,78 +208,74 @@
   async function menuPage() {
     menuData = await api('GET', 'menu');
     const priceText = i => i.variants.length ? i.variants.map(v => `${esc(v.label)} — ${money(v.price)}`).join(' · ') : money(i.price) + ' BYN';
-    return `<div class="row card">
+    return `<div class="seg">
         <button class="btn btn--main" data-act="item-new">+ Блюдо</button>
-        <button class="btn" data-act="cat-new">+ Категория</button>
-        <button class="btn" data-act="ordering" aria-pressed="${ordering}">Порядок</button>
+        <button class="btn" data-act="cat-new">+ Раздел</button>
+        <button class="btn" data-act="ordering" aria-pressed="${ordering}">${ordering ? 'Готово' : 'Порядок'}</button>
       </div>
-      <input type="search" data-search class="search" placeholder="Найти блюдо" enterkeyhint="search">
-      ${menuData.map(c => `<div data-group><div class="row"><h2 class="grow">${esc(c.title)}${c.hidden ? ' <span class="tag red">скрыта</span>' : ''}</h2>
-          ${ordering ? arrows('categories', c.id) : `<button class="btn btn--small" data-act="cat-edit" data-id="${c.id}">Изменить</button>`}
+      <input type="search" data-search class="search" placeholder="Найти блюдо" aria-label="Найти блюдо" enterkeyhint="search">
+      ${menuData.map(c => `<div data-group><div class="head"><h2 class="grow">${esc(c.title)}${c.hidden ? ' <span class="tag red">скрыт</span>' : ''}</h2>
+          ${ordering ? arrows('categories', c.id) : `<button class="btn btn--small btn--flat" data-act="cat-edit" data-id="${c.id}">Изменить</button>`}
         </div>
         ${c.items.map(i => `<${ordering ? 'div' : `button type="button" data-act="item-edit" data-id="${i.id}"`} class="card item line${i.hidden ? ' is-off' : ''}" data-name="${esc(i.name.toLowerCase())}">
-          ${i.photo ? `<img class="thumb" src="${esc(i.photo)}" alt="">` : '<span class="thumb"></span>'}
-          <span class="grow"><b>${esc(i.name)}</b> ${i.hidden ? '<span class="tag red">скрыто</span>' : ''} ${i.suggest ? '<span class="tag">предлагать в чеке</span>' : ''}<br>
-            <span class="muted">${priceText(i)}</span></span>
-          ${ordering ? arrows('items', i.id) : '<span class="muted" aria-hidden="true">›</span>'}
+          <span class="grow"><b>${esc(i.name)}</b><span class="muted">${i.hidden ? 'скрыто · ' : ''}${priceText(i)}${i.suggest ? ' · в чеке' : ''}</span></span>
+          ${i.photo && !ordering ? `<img class="thumb" src="${esc(i.photo)}" alt="">` : ''}
+          ${ordering ? arrows('items', i.id) : '<span class="chev" aria-hidden="true">›</span>'}
         </${ordering ? 'div' : 'button'}>`).join('') || '<p class="muted card">Пока пусто</p>'}</div>`).join('')}`;
   }
 
-  const arrows = (kind, id) => `<button class="btn" data-act="move" data-kind="${kind}" data-id="${id}" data-dir="-1" aria-label="Выше">↑</button>
-    <button class="btn" data-act="move" data-kind="${kind}" data-id="${id}" data-dir="1" aria-label="Ниже">↓</button>`;
+  const arrows = (kind, id) => `<button class="btn btn--icon" data-act="move" data-kind="${kind}" data-id="${id}" data-dir="-1" aria-label="Выше">↑</button>
+    <button class="btn btn--icon" data-act="move" data-kind="${kind}" data-id="${id}" data-dir="1" aria-label="Ниже">↓</button>`;
 
-  const variantRow = (v = {}) => `<div class="interval" data-variant data-id="${esc(v.id || '')}">
-    <input data-f="label" placeholder="Название (330 мл, соус…)" maxlength="60" value="${esc(v.label || '')}">
-    <input data-f="price" inputmode="decimal" placeholder="Цена" value="${v.price ? v.price / 100 : ''}">
-    <button type="button" class="btn btn--small" data-act="variant-del" aria-label="Убрать вариант">×</button>
+  const variantRow = (v = {}) => `<div data-variant data-id="${esc(v.id || '')}">
+    <input data-f="label" placeholder="330 мл, соус…" aria-label="Название варианта" maxlength="60" value="${esc(v.label || '')}">
+    <input data-f="price" inputmode="decimal" placeholder="Цена" aria-label="Цена варианта" value="${v.price ? v.price / 100 : ''}">
+    <button type="button" class="btn btn--icon" data-act="variant-del" aria-label="Убрать вариант">×</button>
   </div>`;
+
+  // окно на весь экран: заголовок и главная кнопка на месте, прокручивается только середина.
+  // autofocus на заголовке — чтобы на телефоне сразу не выскакивала клавиатура
+  const sheet = (title, body, foot) => `<div class="sheet__head"><h1 tabindex="-1" autofocus>${title}</h1>
+      <button type="button" class="btn btn--icon btn--flat" data-act="close" aria-label="Закрыть">×</button></div>
+    <div class="sheet__body">${body}</div>
+    <div class="sheet__foot">${foot}</div>`;
 
   function itemForm(item) {
     const i = item || { variants: [], photo: '', category: menuData[0]?.id };
-    dialog.innerHTML = `<form class="stack" data-form="item" data-id="${esc(i.id || '')}" novalidate>
-      <h1>${item ? 'Блюдо' : 'Новое блюдо'}</h1>
+    dialog.innerHTML = `<form class="sheet" data-form="item" data-id="${esc(i.id || '')}" novalidate>${sheet(item ? 'Блюдо' : 'Новое блюдо', `
       <label>Название<input name="name" maxlength="80" value="${esc(i.name)}" required></label>
-      <label>Категория<select name="category">${menuData.map(c => `<option value="${c.id}"${c.id === i.category ? ' selected' : ''}>${esc(c.title)}</option>`).join('')}</select></label>
-      <label>Описание<textarea name="desc" rows="2" maxlength="300">${esc(i.desc)}</textarea></label>
-      <div class="grid">
+      <label>Раздел<select name="category">${menuData.map(c => `<option value="${c.id}"${c.id === i.category ? ' selected' : ''}>${esc(c.title)}</option>`).join('')}</select></label>
+      <label>Описание<textarea name="desc" rows="3" maxlength="300">${esc(i.desc)}</textarea></label>
+      <div class="two">
+        <label>Цена, BYN<input name="price" inputmode="decimal" value="${i.price ? i.price / 100 : ''}"></label>
         <label>Вес или объём<input name="weight" maxlength="30" value="${esc(i.weight)}" placeholder="250 г"></label>
-        <label>Цена, BYN<input name="price" inputmode="decimal" value="${i.price ? i.price / 100 : ''}" placeholder="если нет вариантов"></label>
       </div>
-      <label>КБЖУ (необязательно)<input name="kbju" maxlength="120" value="${esc(i.kbju)}"></label>
-      <div><b>Варианты</b> <span class="muted">— если есть, гость выбирает один, общая цена не нужна</span>
+      <div class="variants"><div><h3>Варианты</h3><p class="muted">Например, соус или объём. Тогда цена берётся у варианта, а общая не нужна.</p></div>
         <div data-variants>${i.variants.map(variantRow).join('')}</div>
-        <button type="button" class="btn btn--small" data-act="variant-add">+ Вариант</button></div>
-      <div><b>Фото</b>
-        <div class="row"><img class="thumb" data-preview src="${esc(i.photo)}" alt="" ${i.photo ? '' : 'hidden'}>
-          <input type="file" accept="image/*" data-change="photo" class="grow">
-          <button type="button" class="btn btn--small" data-act="photo-del">Убрать</button></div>
+        <button type="button" class="btn" data-act="variant-add">+ Вариант</button></div>
+      <div class="variants"><h3>Фото</h3>
+        <div class="photo"><img class="thumb" data-preview src="${esc(i.photo)}" alt="" ${i.photo ? '' : 'hidden'}>
+          <span class="btn grow">Выбрать фото<input type="file" accept="image/*" data-change="photo" aria-label="Выбрать фото"></span>
+          <button type="button" class="btn" data-act="photo-del" ${i.photo ? '' : 'hidden'}>Убрать</button></div>
         <input type="hidden" name="photo" value="${esc(i.photo)}"></div>
-      <label class="check"><input type="checkbox" name="hot"${i.hot ? ' checked' : ''}>Острое</label>
-      <label class="check"><input type="checkbox" name="suggest"${i.suggest ? ' checked' : ''}>Предлагать в чеке («Добавить соус или фри?»)</label>
-      <label class="check"><input type="checkbox" name="hidden"${i.hidden ? ' checked' : ''}>Скрыть с сайта</label>
-      <div class="row savebar">
-        <button class="btn btn--main">Сохранить</button>
-        <button type="button" class="btn" data-act="close">Отмена</button>
-        ${item ? `<button type="button" class="btn btn--red right" data-act="item-del" data-id="${i.id}">Удалить</button>` : ''}
-      </div>
-    </form>`;
+      <label>КБЖУ (необязательно)<input name="kbju" maxlength="120" value="${esc(i.kbju)}"></label>
+      <div><label class="check"><input type="checkbox" name="hot"${i.hot ? ' checked' : ''}>Острое</label>
+      <label class="check"><input type="checkbox" name="suggest"${i.suggest ? ' checked' : ''}>Предлагать в чеке к заказу</label>
+      <label class="check"><input type="checkbox" name="hidden"${i.hidden ? ' checked' : ''}>Скрыть с сайта</label></div>
+      ${item ? `<button type="button" class="btn btn--red" data-act="item-del" data-id="${i.id}">Удалить блюдо</button>` : ''}`,
+      '<button class="btn btn--main btn--big">Сохранить</button>')}</form>`;
     dialog.showModal();
   }
 
   function catForm(cat) {
     const c = cat || {};
-    dialog.innerHTML = `<form class="stack" data-form="cat" data-id="${esc(c.id || '')}" novalidate>
-      <h1>${cat ? 'Категория' : 'Новая категория'}</h1>
+    dialog.innerHTML = `<form class="sheet" data-form="cat" data-id="${esc(c.id || '')}" novalidate>${sheet(cat ? 'Раздел меню' : 'Новый раздел', `
       <label>Название<input name="title" maxlength="60" value="${esc(c.title)}" required></label>
       <label>Подпись (необязательно)<input name="note" maxlength="80" value="${esc(c.note)}" placeholder="3 шт."></label>
-      <label class="check"><input type="checkbox" name="compact"${c.compact ? ' checked' : ''}>Короткий список (напитки, соусы)</label>
-      <label class="check"><input type="checkbox" name="hidden"${c.hidden ? ' checked' : ''}>Скрыть с сайта</label>
-      <div class="row">
-        <button class="btn btn--main">Сохранить</button>
-        <button type="button" class="btn" data-act="close">Отмена</button>
-        ${cat ? `<button type="button" class="btn btn--red right" data-act="cat-del" data-id="${c.id}">Удалить</button>` : ''}
-      </div>
-    </form>`;
+      <div><label class="check"><input type="checkbox" name="compact"${c.compact ? ' checked' : ''}>Короткий список (напитки, соусы)</label>
+      <label class="check"><input type="checkbox" name="hidden"${c.hidden ? ' checked' : ''}>Скрыть с сайта</label></div>
+      ${cat ? `<button type="button" class="btn btn--red" data-act="cat-del" data-id="${c.id}">Удалить раздел</button>` : ''}`,
+      '<button class="btn btn--main btn--big">Сохранить</button>')}</form>`;
     dialog.showModal();
   }
 
@@ -289,6 +299,7 @@
       const img = $('[data-preview]', form);
       img.src = photo;
       img.hidden = false;
+      $('[data-act=photo-del]', form).hidden = false;
       toast('Фото загружено — не забудь «Сохранить»');
     } catch (e) {
       toast(e.name === 'InvalidStateError' || e.name === 'EncodingError' ? 'Этот формат фото не открывается, нужен JPG или PNG' : e.message, true);
@@ -303,59 +314,60 @@
   }
 
   function scheduleHtml(s) {
-    const num = (name, label, min, max) => `<label>${label}<input type="number" name="${name}" min="${min}" max="${max}" value="${s[name]}"></label>`;
-    return `<form data-form="rules" class="card stack" novalidate>
-        <b>Правила</b>
-        <div class="grid">
-          ${num('prepMin', 'Минимум на приготовление, мин', 0, 240)}
-          ${num('slotLimit', 'Заказов на одно время (0 — без лимита)', 0, 100)}
-          ${num('step', 'Шаг времени, мин', 5, 60)}
-          ${num('lastOrderMin', 'Последний заказ за … мин до закрытия', 0, 180)}
-        </div>
-        <button class="btn btn--main">Сохранить правила</button>
-      </form>
+    const num = (name, label, min, max) => `<label class="rule"><span>${label}</span><input type="number" inputmode="numeric" name="${name}" min="${min}" max="${max}" value="${s[name]}"></label>`;
+    const add = d => `<button class="btn btn--icon" data-act="iv-add" data-d="${d}" aria-label="${DAYS[d]}: добавить часы">+</button>`;
+    const weekDay = d => draft.week[d].map((iv, n, all) => `<b>${n ? '' : SHORT[d]}</b>
+        <input type="time" data-week="${d}" data-n="${n}" data-f="from" value="${iv.from}" aria-label="${DAYS[d]}, с">
+        <span>–</span>
+        <input type="time" data-week="${d}" data-n="${n}" data-f="to" value="${iv.to}" aria-label="${DAYS[d]}, до">
+        <button class="btn btn--icon btn--flat" data-act="iv-del" data-d="${d}" data-n="${n}" aria-label="${DAYS[d]}: убрать">×</button>
+        ${n === all.length - 1 ? add(d) : '<span></span>'}`).join('') || `<b>${SHORT[d]}</b><span class="off">самовывоза нет</span>${add(d)}`;
+    return `<div class="head"><h2>Часы самовывоза</h2></div>
+      <div class="card stack"><p class="muted">Закрытие после полуночи пиши как есть: 13:00 – 02:00. «+» — второй промежуток в тот же день.</p>
+        <div class="week">${ORDER.map(weekDay).join('')}</div></div>
+      <div class="savebar" id="weekSave" ${weekChanged() ? '' : 'hidden'}><button class="btn btn--main btn--big" data-act="week-save">Сохранить часы</button></div>
 
-      <h2>Часы самовывоза</h2>
-      <p class="muted">Если закрытие после полуночи, просто укажи его: 13:00 – 02:00.</p>
-      ${ORDER.map(d => `<div class="card"><b>${DAYS[d]}</b>
-        ${draft.week[d].map((iv, n) => `<div class="interval">
-          <input type="time" data-week="${d}" data-n="${n}" data-f="from" value="${iv.from}">–
-          <input type="time" data-week="${d}" data-n="${n}" data-f="to" value="${iv.to}">
-          <button class="btn btn--small" data-act="iv-del" data-d="${d}" data-n="${n}" aria-label="Убрать">×</button></div>`).join('') || '<p class="muted">самовывоза нет</p>'}
-        <button class="btn btn--small" data-act="iv-add" data-d="${d}">+ Интервал</button></div>`).join('')}
-      <div class="savebar"><button class="btn btn--main btn--big" data-act="week-save">Сохранить часы</button></div>
-
-      <h2>Санитарные дни и выходные</h2>
+      <div class="head"><h2>Санитарные дни и выходные</h2></div>
       <div class="card stack">
-        ${draft.closed.map((c, n) => `<div class="row"><b>${dayLabel(c.date)}.${c.date.slice(0, 4)}</b><span class="grow muted">${esc(c.note)}</span>
-          <button class="btn btn--small" data-act="closed-del" data-n="${n}">Убрать</button></div>`).join('') || '<p class="muted">Пока нет</p>'}
-        <div class="grid">
+        ${draft.closed.map((c, n) => `<div class="line"><div class="grow"><b>${dayLabel(c.date)}.${c.date.slice(0, 4)}</b><br><span class="muted">${esc(c.note || 'выходной')}</span></div>
+          <button class="btn btn--small" data-act="closed-del" data-n="${n}">Убрать</button></div>`).join('')}
+        <div class="two">
           <label>Дата<input type="date" id="closedDate"></label>
-          <label>Что написать<input id="closedNote" maxlength="80" placeholder="санитарный день"></label>
+          <label>Причина<input id="closedNote" maxlength="80" placeholder="санитарный день"></label>
         </div>
-        <button class="btn" data-act="closed-add">+ Добавить дату</button>
+        <button class="btn" data-act="closed-add">Закрыть этот день</button>
       </div>
 
-      <h2>Запрет самовывоза по часам</h2>
+      <div class="head"><h2>Запрет по часам</h2></div>
       <div class="card stack">
-        ${draft.blocks.map((b, n) => `<div class="row"><span class="grow"><b>${b.date ? dayLabel(b.date) : ORDER.filter(d => b.days.includes(d)).map(d => SHORT[d]).join(', ')}</b> ${b.from}–${b.to}</span>
-          <button class="btn btn--small" data-act="block-del" data-n="${n}">Убрать</button></div>`).join('') || '<p class="muted">Пока нет</p>'}
-        <div class="days">${ORDER.map(d => `<label><input type="checkbox" data-blockday="${d}">${SHORT[d]}</label>`).join('')}</div>
-        <label>…или одна дата вместо дней недели<input type="date" id="blockDate"></label>
-        <div class="grid">
+        ${draft.blocks.map((b, n) => `<div class="line"><div class="grow"><b>${b.date ? dayLabel(b.date) : ORDER.filter(d => b.days.includes(d)).map(d => SHORT[d]).join(', ')}</b><br><span class="muted">${b.from} – ${b.to}</span></div>
+          <button class="btn btn--small" data-act="block-del" data-n="${n}">Убрать</button></div>`).join('') || '<p class="muted">Например, пятница 20:00 – 23:00, когда полный зал.</p>'}
+        <div class="days">${ORDER.map(d => `<label><input type="checkbox" data-blockday="${d}" aria-label="${DAYS[d]}"><span>${SHORT[d]}</span></label>`).join('')}</div>
+        <div class="two">
           <label>С<input type="time" id="blockFrom" value="20:00"></label>
           <label>До<input type="time" id="blockTo" value="23:00"></label>
         </div>
-        <button class="btn" data-act="block-add">+ Добавить запрет</button>
-      </div>`;
+        <label>Или только на одну дату<input type="date" id="blockDate"></label>
+        <button class="btn" data-act="block-add">Добавить запрет</button>
+      </div>
+
+      <div class="head"><h2>Правила</h2></div>
+      <form data-form="rules" class="card stack" novalidate>
+        ${num('prepMin', 'Готовим не меньше, мин', 0, 240)}
+        ${num('slotLimit', 'Заказов на одно время (0 — без лимита)', 0, 100)}
+        ${num('step', 'Шаг времени, мин', 5, 60)}
+        ${num('lastOrderMin', 'Последний заказ до закрытия, мин', 0, 180)}
+        <button class="btn">Сохранить правила</button>
+      </form>`;
   }
+
+  const weekChanged = () => JSON.stringify(draft.week) !== JSON.stringify(state.settings.week);
 
   function editWeek(change) {
     change(draft);
     const y = scrollY;
     view.innerHTML = scheduleHtml(state.settings);
     scrollTo(0, y);
-    toast('Не забудь «Сохранить часы»');
   }
 
   // даты и запреты сохраняются сразу
@@ -377,84 +389,71 @@
     const s = await api('GET', 'stats?period=' + period);
     const bars = (rows, label, value) => {
       const max = Math.max(1, ...rows.map(value));
-      return rows.length ? `<ul class="bars">${rows.map(r => `<li><span>${label(r)}</span><progress max="${max}" value="${value(r)}"></progress><b>${value(r)}</b></li>`).join('')}</ul>` : '<p class="muted">Пока нет заказов</p>';
+      return rows.length ? `<ul class="bars">${rows.map(r => `<li><span>${label(r)}</span><b>${value(r)}</b><progress max="${max}" value="${value(r)}"></progress></li>`).join('')}</ul>` : '<p class="muted">Пока нет заказов</p>';
     };
-    return `<div class="row card">${[['day', 'Сегодня'], ['week', '7 дней'], ['month', '30 дней']].map(([v, t]) =>
+    return `<div class="seg">${[['day', 'Сегодня'], ['week', '7 дней'], ['month', '30 дней']].map(([v, t]) =>
         `<button class="btn" data-act="period" data-v="${v}" aria-pressed="${period === v}">${t}</button>`).join('')}</div>
-      <div class="grid">
+      <div class="two stats">
         <div class="card stat"><span class="muted">Заказов</span><b>${s.orders}</b></div>
         <div class="card stat"><span class="muted">Выручка, BYN</span><b>${money(s.revenue)}</b></div>
         <div class="card stat"><span class="muted">Средний чек, BYN</span><b>${money(s.average)}</b></div>
-        <div class="card stat"><span class="muted">Отменено и не забрано</span><b>${s.lost}</b></div>
+        <div class="card stat"><span class="muted">Не состоялось</span><b>${s.lost}</b></div>
       </div>
-      <h2>Что берут чаще</h2><div class="card">${bars(s.top, r => esc(r.title), r => r.qty)}</div>
-      <h2>В какие часы забирают</h2><div class="card">${bars(s.hours, r => esc(r.hour) + ':00', r => r.n)}</div>`;
+      <div class="head"><h2>Что берут чаще</h2></div><div class="card">${bars(s.top, r => esc(r.title), r => r.qty)}</div>
+      <div class="head"><h2>В какие часы забирают</h2></div><div class="card">${bars(s.hours, r => esc(r.hour) + ':00', r => r.n)}</div>`;
   }
 
   // ---------- настройки ----------
   async function settingsPage() {
-    const passwordForm = `<h2>Мой пароль</h2>
-      <form data-form="password" class="card stack" novalidate>
-        <p class="muted">Ты вошёл как: ${esc(me.name)} (${esc(me.login)})</p>
+    const part = (id, title, hint, body) => `<details class="card" data-part="${id}"${opened.has(id) ? ' open' : ''}><summary>${title}${hint ? ` <span class="muted">${hint}</span>` : ''}</summary><div class="stack in">${body}</div></details>`;
+    const mine = part('password', 'Мой пароль', '', `<form data-form="password" class="stack" novalidate>
         <label>Текущий пароль<input name="current" type="password" autocomplete="current-password"></label>
-        <label>Новый пароль (от 10 символов)<input name="next" type="password" autocomplete="new-password"></label>
-        <button class="btn">Сменить пароль</button>
-      </form>`;
-    if (me.role !== 'owner') return passwordForm;
+        <label>Новый пароль, от 10 символов<input name="next" type="password" autocomplete="new-password"></label>
+        <button class="btn btn--main">Сменить пароль</button>
+      </form>`) + `<div class="line"><p class="muted grow">Ты вошёл как ${esc(me.name)}</p><button class="btn" data-act="logout">Выйти</button></div>`;
+    if (me.role !== 'owner') return mine;
     const s = state.settings, tg = state.telegram;
-    const users = await api('GET', 'users');
-    const banned = await api('GET', 'blacklist');
+    const [users, banned] = await Promise.all([api('GET', 'users'), api('GET', 'blacklist')]);
     const field = (name, label, extra = '') => `<label>${label}<input name="${name}" value="${esc(s[name])}" ${extra}></label>`;
-    return `<h2>Telegram</h2>
-      <div class="card stack">
-        <p>Токен бота: <b>${tg.token ? 'подключён' : 'не вписан'}</b><br>Группа: <b>${tg.chat ? 'выбрана' : 'не выбрана'}</b></p>
+    if (!tg.chat) opened.add('telegram');
+    return part('telegram', 'Telegram', tg.chat ? 'подключён' : 'не настроен', `
+        ${tg.token ? '' : '<p class="note">Токен бота не вписан в файл .env на сервере.</p>'}
         ${tg.fixedChat ? '<p class="muted">Группа задана в файле .env на сервере.</p>' : `
-        <p class="muted">Добавь бота в рабочую группу, напиши в ней /start@имя_бота и нажми «Найти группу».</p>
+        ${tg.chat ? '' : '<p class="muted">Добавь бота в рабочую группу, напиши в ней /start@имя_бота и нажми «Найти группу».</p>'}
         <button class="btn${tg.chat ? '' : ' btn--main'}" data-act="chats">${tg.chat ? 'Сменить группу' : 'Найти группу'}</button><div id="chats" class="stack"></div>`}
-        ${tg.chat ? '<button class="btn" data-act="test">Отправить проверочное сообщение</button>' : ''}
-      </div>
-
-      <h2>Сайт</h2>
-      <form data-form="site" class="card stack" novalidate>
-        ${field('phone', 'Телефон на сайте', 'maxlength="30"')}
+        ${tg.chat ? '<button class="btn" data-act="test">Отправить проверку в группу</button>' : ''}`)
+      + part('site', 'Телефон, адрес, реквизиты', '', `<form data-form="site" class="stack" novalidate>
+        ${field('phone', 'Телефон на сайте', 'type="tel" maxlength="30"')}
         ${field('address', 'Адрес', 'maxlength="120"')}
-        ${field('mapUrl', 'Ссылка на карту', 'maxlength="300"')}
+        ${field('mapUrl', 'Ссылка на карту', 'type="url" maxlength="300"')}
         <label>Реквизиты для страницы о персональных данных<textarea name="operator" rows="3" maxlength="500" placeholder="ИП …, УНП …, адрес">${esc(s.operator)}</textarea></label>
         ${field('operatorEmail', 'Почта для обращений', 'maxlength="100" type="email"')}
-        ${field('keepDays', 'Через сколько дней стирать имя и телефон из заказов', 'type="number" min="7" max="1095"')}
+        ${field('keepDays', 'Стирать имя и телефон из заказов через, дней', 'type="number" inputmode="numeric" min="7" max="1095"')}
         <button class="btn btn--main">Сохранить</button>
-      </form>
-
-      <h2>Чёрный список</h2>
-      <p class="muted">С этих номеров заказать на сайте нельзя.</p>
-      <div class="card stack">
-        ${banned.map(b => `<div class="row"><div class="grow"><b>${phone(b.phone)}</b><br><span class="muted">${esc(b.note)}</span></div>
-          <button class="btn btn--small" data-act="unban" data-phone="${esc(b.phone)}">Убрать</button></div>`).join('') || '<p class="muted">Пусто</p>'}
-        <form data-form="ban" class="stack" novalidate>
-          <div class="grid"><label>Телефон<input name="phone" type="tel" placeholder="+375 29 123-45-67"></label>
-          <label>Причина<input name="note" maxlength="120"></label></div>
-          <button class="btn">Добавить номер</button>
-        </form>
-      </div>
-
-      <h2>Доступы</h2>
-      <p class="muted">У каждого свой логин. Сотрудник видит только «Заказы» и «Стоп».</p>
-      <div class="card stack">
-        ${users.map(u => `<div class="row"><div class="grow"><b>${esc(u.name)}</b> <span class="tag">${u.role === 'owner' ? 'владелец' : 'сотрудник'}</span><br>
-            <span class="muted">${esc(u.login)} · устройств: ${u.devices}</span></div>
-          ${u.login === me.login ? '<span class="muted">это ты</span>' : `<button class="btn btn--small" data-act="user-reset" data-id="${esc(u.login)}">Новый пароль</button>
-          <button class="btn btn--small btn--red" data-act="user-del" data-id="${esc(u.login)}">Закрыть доступ</button>`}</div>`).join('')}
+      </form>`)
+      + part('users', 'Доступы', String(users.length), `<p class="muted">Сотрудник видит только «Заказы» и «Стоп».</p>
+        ${users.map(u => `<div class="person"><div><b>${esc(u.name)}</b> <span class="tag">${u.role === 'owner' ? 'владелец' : 'сотрудник'}</span><br>
+            <span class="muted">${esc(u.login)} · устройств: ${u.devices}${u.login === me.login ? ' · это ты' : ''}</span></div>
+          ${u.login === me.login ? '' : `<div class="seg"><button class="btn btn--small" data-act="user-reset" data-id="${esc(u.login)}">Новый пароль</button>
+          <button class="btn btn--small btn--red" data-act="user-del" data-id="${esc(u.login)}">Закрыть доступ</button></div>`}</div>`).join('')}
         <form data-form="user" class="stack" novalidate>
-          <div class="grid"><label>Имя<input name="name" maxlength="40" placeholder="Анна, бар"></label>
-          <label>Логин латиницей<input name="login" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="anna"></label>
-          <label>Права<select name="role"><option value="staff">Сотрудник</option><option value="owner">Владелец</option></select></label></div>
+          <h3>Новый человек</h3>
+          <div class="two"><label>Имя<input name="name" maxlength="40" placeholder="Анна, бар"></label>
+          <label>Логин латиницей<input name="login" maxlength="30" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="anna"></label></div>
+          <label>Права<select name="role"><option value="staff">Сотрудник</option><option value="owner">Владелец</option></select></label>
           <button class="btn btn--main">Дать доступ</button>
-        </form>
-      </div>
-      <h2>Секретный адрес</h2>
-      <div class="card stack"><p class="muted">Админка открывается только по этой ссылке. Если кто-то уволился или ссылка попала к чужим — смени её.</p>
-        <button class="btn" data-act="link">Сменить адрес админки</button></div>
-      ${passwordForm}`;
+        </form>`)
+      + part('ban', 'Чёрный список', banned.length ? String(banned.length) : 'пусто', `<p class="muted">С этих номеров заказать на сайте нельзя.</p>
+        ${banned.map(b => `<div class="line"><div class="grow"><b>${phone(b.phone)}</b><br><span class="muted">${esc(b.note)}</span></div>
+          <button class="btn btn--small" data-act="unban" data-phone="${esc(b.phone)}">Убрать</button></div>`).join('')}
+        <form data-form="ban" class="stack" novalidate>
+          <label>Телефон<input name="phone" type="tel" placeholder="+375 29 123-45-67"></label>
+          <label>Причина<input name="note" maxlength="120"></label>
+          <button class="btn">Добавить номер</button>
+        </form>`)
+      + part('link', 'Секретный адрес', '', `<p class="muted">Админка открывается только по своей ссылке. Если кто-то уволился или ссылка попала к чужим — смени её.</p>
+        <button class="btn" data-act="link">Сменить адрес админки</button>`)
+      + mine;
   }
 
   const STAFF_PAGES = ['orders', 'stop', 'settings'];
@@ -465,10 +464,10 @@
 
   function showAccess(u) {
     const text = `Вход: ${location.href.split('#')[0]}\nЛогин: ${u.login}\nПароль: ${u.password}`;
-    dialog.innerHTML = `<div class="stack"><h1>Доступ готов</h1>
-      <p class="muted">Пароль показан один раз. Передай лично этому человеку, не в общую группу.</p>
-      <textarea rows="5" readonly id="access">${esc(text)}</textarea>
-      <div class="row"><button class="btn btn--main" data-act="copy">Скопировать</button><button class="btn" data-act="close">Готово</button></div></div>`;
+    dialog.innerHTML = `<div class="sheet">${sheet('Доступ готов', `
+      <p>Пароль показан один раз. Передай лично этому человеку, не в общую группу.</p>
+      <textarea rows="6" readonly id="access" aria-label="Данные для входа">${esc(text)}</textarea>`,
+      '<button class="btn btn--main btn--big" data-act="copy">Скопировать</button>')}</div>`;
     dialog.showModal();
   }
 
@@ -521,7 +520,7 @@
     },
     'variant-add': () => $('[data-variants]', dialog).insertAdjacentHTML('beforeend', variantRow()),
     'variant-del': b => b.closest('[data-variant]').remove(),
-    'photo-del': () => { $('[name=photo]', dialog).value = ''; $('[data-preview]', dialog).hidden = true; },
+    'photo-del': () => { $('[name=photo]', dialog).value = ''; $('[data-preview]', dialog).hidden = true; $('[data-act=photo-del]', dialog).hidden = true; },
     'iv-add': b => editWeek(d => d.week[+b.dataset.d].push({ from: '13:00', to: '23:00' })),
     'iv-del': b => editWeek(d => d.week[+b.dataset.d].splice(+b.dataset.n, 1)),
     'week-save': () => saveDraft(() => {}),
@@ -598,14 +597,19 @@
     if (t.dataset.change === 'day') { day = t.value === state.today ? '' : t.value; show(); }
     if (t.dataset.change === 'photo') uploadPhoto(t);
     if (t.dataset.week !== undefined && t.value) draft.week[+t.dataset.week][+t.dataset.n][t.dataset.f] = t.value;
+    if (t.dataset.week !== undefined) $('#weekSave').hidden = !weekChanged();
   });
 
   document.addEventListener('input', e => {
     if (!e.target.matches('[data-search]')) return;
-    const q = e.target.value.trim().toLowerCase();
-    $$('[data-name]').forEach(el => { el.hidden = !el.dataset.name.includes(q); });
-    $$('[data-group]').forEach(g => { g.hidden = !$$('[data-name]', g).some(el => !el.hidden); });
+    query = e.target.value;
+    search();
   });
+
+  document.addEventListener('toggle', e => {
+    const id = e.target.dataset?.part;
+    if (id) opened[e.target.open ? 'add' : 'delete'](id);
+  }, true);
 
   // новые заказы появляются сами
   setInterval(() => {

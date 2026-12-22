@@ -1,12 +1,14 @@
 {
   "name": "mad",
-  "version": "1.0.0",
-  "description": "Сайт MAD Гродно: меню и заказ самовывоза",
+  "version": "2.0.0",
+  "description": "MAD Гродно: заказ самовывоза и админка",
   "main": "index.js",
+  "engines": { "node": ">=22.13" },
   "scripts": {
-    "start": "node index.js",
-    "test": "node --test",
-    "deploy": "git subtree push --prefix public origin gh-pages"
+    "start": "node --disable-warning=ExperimentalWarning index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "new-link": "node --disable-warning=ExperimentalWarning scripts/new-link.js",
+    "reset-password": "node --disable-warning=ExperimentalWarning scripts/reset-password.js"
   },
   "private": true
 }

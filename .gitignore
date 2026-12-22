@@ -3,3 +3,4 @@
 assets-src/*.jpg
 node_modules/
 .idea/
+/docs/

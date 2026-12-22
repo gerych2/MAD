@@ -1,0 +1,10 @@
+{
+  "name": "MAD заказы",
+  "short_name": "MAD заказы",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f1ec",
+  "theme_color": "#0e0d0c",
+  "icons": [{ "src": "/img/icon.png", "sizes": "180x180", "type": "image/png" }]
+}

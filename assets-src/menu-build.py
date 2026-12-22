@@ -55,5 +55,5 @@ menu = [
   it('tea-cherry','Чай пряный вишнёвый на гибискусе',8,'300 мл'),it('tea-sea','Чай облепиха с имбирём и цитрусом',8,'300 мл'),
   it('tea-assam','Чай ассам',5,'300 мл'),it('tea-herb','Чай травяной',5,'300 мл')]},
 ]
-Path(__file__).parent.parent.joinpath('public/data/menu.json').write_text(json.dumps(menu, ensure_ascii=False, indent=1), encoding='utf-8')
+Path(__file__).parent.parent.joinpath('src/seed-menu.json').write_text(json.dumps(menu, ensure_ascii=False, indent=1), encoding='utf-8')
 print(sum(len(c['items']) for c in menu), 'позиций')

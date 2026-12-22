@@ -1,0 +1,19 @@
+[Unit]
+Description=MAD pickup site
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=mad
+WorkingDirectory=/opt/mad
+ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/mad/data
+
+[Install]
+WantedBy=multi-user.target

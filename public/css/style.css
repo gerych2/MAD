@@ -256,6 +256,22 @@ button{cursor:pointer}
 .success h3{font-weight:500;font-size:18px;text-transform:uppercase}
 .success .warn{background:#ffe08a;padding:10px 12px}
 
+/* фото блюда, «закончилось», подсказка в чеке */
+.defs{position:absolute}
+.dish--photo{grid-template-columns:84px minmax(0,1fr) auto}
+.dish__photo{grid-column:1;grid-row:1/span 4;width:84px;height:84px;object-fit:cover;align-self:start}
+.dish--photo h3,.dish--photo .dish__desc,.dish--photo .dish__kbju,.dish--photo .dish__variants{grid-column:2}
+.dish--photo .dish__buy{grid-column:3}
+.dish--off h3,.dish--off .dish__desc,.dish--off .dish__price,.dish--off .dish__photo,.dish--off .dish__variants{opacity:.45}
+.dish__off{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.cart__note{color:var(--red);padding-top:12px}
+.cart__note:empty{display:none}
+.upsell{display:grid;gap:8px;padding:14px 0;border-bottom:2px dashed var(--ink)}
+.upsell p{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey)}
+.upsell button{display:flex;justify-content:space-between;gap:12px;background:none;border:1.5px dashed var(--ink);padding:9px 12px;text-align:left}
+.upsell button:hover{background:var(--orange);border-style:solid}
+.order__closed{background:#ffe08a;padding:10px 12px;font-weight:500}
+
 /* появление: покадровая шторка */
 .js .reveal{opacity:0}
 .js .reveal.in{opacity:1;animation:wipe .5s steps(5) both}
@@ -300,6 +316,36 @@ button{cursor:pointer}
   .btn{padding:0 18px}
   .bf dl div{grid-template-columns:1fr;gap:0}
   .dish h3{font-size:19px}
+  .dish--photo{grid-template-columns:64px minmax(0,1fr)}
+  .dish--photo .dish__photo{width:64px;height:64px}
+  .dish--photo .dish__buy{grid-column:2;grid-row:auto;justify-content:space-between;margin-top:6px}
+}
+/* телефон: крупные кнопки под палец, отправка всегда на виду */
+@media (max-width:860px){
+  .add{width:50px;height:50px;font-size:27px}
+  .cartbtn{height:46px}
+  .cartbtn span{height:34px;min-width:34px}
+  .tabs a{padding:13px 12px}
+  .dish__variants{gap:8px;margin-top:10px}
+  .dish__variants span{padding:10px 13px;font-size:14px}
+  .dish__desc{font-size:16.5px}
+  .qty button{width:46px;height:46px;font-size:22px}
+  .qty span{min-width:36px;font-size:16px}
+  .row{align-items:start}
+  .upsell button{min-height:48px;align-items:center}
+  .cart{width:100%;height:100dvh;max-height:100dvh;font-size:15px}
+  .cart__head{padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+  .cart__head h2{font-size:28px}
+  .cart__scroll{padding:4px 16px 0}
+  .order label{font-size:12px}
+  .order input:not([type=checkbox]),.order select,.order textarea{min-height:48px;font-size:17px}
+  .order .check{min-height:44px;font-size:14px;align-items:center;grid-template-columns:26px 1fr}
+  .check input{width:26px;height:26px}
+  .order__send{position:sticky;bottom:0;min-height:58px;z-index:2;margin-bottom:0}
+  .order__hint{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .dock{min-height:58px;font-size:15px}
+  .hero__actions .btn{flex:1 1 100%}
+  .foot__row a{padding:10px 0}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

@@ -17,7 +17,7 @@
 </head>
 <body data-page="home">
   <a class="skip" href="#hits">К блюдам</a>
-  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <svg class="defs" width="0" height="0" aria-hidden="true">
     <filter id="spray"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
   </svg>
 
@@ -45,7 +45,7 @@
         <p class="hero__sub">Бар, тако и хип-хоп в центре Гродно. Замковая, 10 — вход с бэка.</p>
         <div class="hero__actions">
           <a class="btn btn--orange" href="menu">Заказать самовывоз</a>
-          <a class="btn btn--ghost" href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Маршрут</a>
+          <a class="btn btn--ghost" data-map href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Маршрут</a>
         </div>
       </div>
 
@@ -80,12 +80,12 @@
 
     <section class="bf" id="breakfast" aria-labelledby="bf-title">
       <div class="bf__count reveal">
-        <span class="bf__num" data-days>8</span>
-        <span class="bf__label mono" data-days-label>дней до завтраков</span>
+        <span class="bf__num">9</span>
+        <span class="bf__label mono">утра — завтраки по будням</span>
       </div>
       <div class="bf__text reveal">
         <h2 id="bf-title" class="big">Просыпаемся раньше</h2>
-        <p>Хотим панкейки с кофе по утрам. С 15 декабря по будням — завтраки. Готовит шеф, за баром — старший бармен.</p>
+        <p>Хотим панкейки с кофе по утрам. По будням — завтраки. Готовит шеф, за баром — старший бармен.</p>
         <dl>
           <div><dt>09:00–13:00</dt><dd>завтраки</dd></div>
           <div><dt>13:00–15:00</dt><dd>сиеста: команда обедает. Никого не выгоняем — досиживай спокойно</dd></div>
@@ -127,14 +127,14 @@
     <section class="where" id="where" aria-labelledby="where-title">
       <div class="reveal">
         <h2 id="where-title" class="big">Залетай</h2>
-        <p class="where__addr">Гродно, Замковая, 10<br>вход с бэка</p>
+        <p class="where__addr" data-address>Гродно, Замковая, 10 (бэк)</p>
         <div class="hero__actions">
-          <a class="btn btn--orange" href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Открыть карту</a>
-          <a class="btn btn--ghost" href="tel:+375298181200">+375 29 818-12-00</a>
+          <a class="btn btn--orange" data-map href="https://yandex.by/maps/org/mad/200144498665/" target="_blank" rel="noopener">Открыть карту</a>
+          <a class="btn btn--ghost" data-phone href="tel:+375298181200">+375 29 818-12-00</a>
         </div>
       </div>
       <table class="hours reveal">
-        <caption class="mono">Часы работы</caption>
+        <caption class="mono">Часы самовывоза</caption>
         <tbody data-hours></tbody>
       </table>
     </section>
@@ -149,7 +149,6 @@
     <span class="foot__big" aria-hidden="true">йух, как вкусно</span>
   </footer>
 
-  <script src="js/hours.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bar = document.createElement('div');
   bar.className = 'demo-bar';
   bar.innerHTML = IS_ADMIN
-    ? '<span><b>Демо админки.</b> Данные вымышлены, в рабочей вход по паролю и коду.</span><a href="../">← Сайт</a><button type="button">Сбросить</button>'
+    ? '<span><b>Демо.</b> Данные вымышлены</span><a href="../">← Сайт</a><button type="button">Сбросить</button>'
     : '<span><b>Демо.</b> Заказы никуда не уходят и остаются в этом браузере.</span><a href="admin/">Админка →</a>';
   document.body.prepend(bar);
   bar.querySelector('button')?.addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch { /* приватный режим */ } location.reload(); });
